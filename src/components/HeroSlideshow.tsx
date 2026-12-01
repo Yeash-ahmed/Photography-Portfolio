@@ -62,9 +62,9 @@ export default function HeroSlideshow({ photos }: { photos: Photo[] }) {
           className="mt-3 text-5xl leading-none text-white sm:text-7xl"
           style={{ fontFamily: "var(--font-serif), Georgia, serif" }}
         >
-          The Wild
+          Photography
           <br />
-          <em className="text-[#d6a45b]">Portfolio</em>
+          <em className="text-[#d6a45b]">with Yeash</em>
         </h1>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-300 sm:text-base">
           {current.title} — {current.location}

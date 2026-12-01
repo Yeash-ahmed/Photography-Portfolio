@@ -12,7 +12,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Yeash Ahmed — Photography Portfolio",
   description:
-    "Travel photography across Bangladesh — Sylhet, Rangamati, Cox's Bazar, street photography and everyday moments by Yeash Ahmed.",
+    "Travel photography across Bangladesh — Sylhet and Rangamati — by Yeash Ahmed.",
 };
 
 export default function RootLayout({
