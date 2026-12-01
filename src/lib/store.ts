@@ -43,7 +43,7 @@ export interface StoreData {
   about: AboutInfo;
 }
 
-export const STORAGE_KEY = "yeash-portfolio-v1";
+export const STORAGE_KEY = "yeash-portfolio-v2";
 export const ADMIN_SESSION_KEY = "yeash-portfolio-admin";
 
 const u = (id: string) =>
@@ -64,10 +64,10 @@ export const SEED_ABOUT: AboutInfo = {
   title: "Photographer & Visual Storyteller",
   bio: "Hi, I'm Yeash Ahmed — a photographer travelling across Bangladesh, capturing hills, lakes and everyday moments. From the foggy tea hills of Sylhet to the calm waters of Rangamati and the green shores of Barguna, I photograph the places I visit and the people I meet along the way.\n\nThis portfolio is my travel diary in pictures: every district is a chapter, every photo is a moment I didn't want to forget.",
   portrait: u("photo-1507003211169-0a1dd7228f2d"),
-  email: "hello@yeashahmed.com",
-  instagram: "https://instagram.com/yeashahmed",
-  facebook: "https://facebook.com/yeashahmed",
-  youtube: "https://youtube.com/@MicroWildOfficiall",
+  email: "yeashahmed23@gmail.com",
+  instagram: "https://www.instagram.com/_your_yeash_/",
+  facebook: "https://www.facebook.com/yeash.ahmed.75436",
+  youtube: "",
 };
 
 let n = 0;

@@ -111,14 +111,16 @@ export default function Home() {
                   >
                     Facebook
                   </a>
-                  <a
-                    href={about.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full border border-white/20 px-4 py-2 text-sm transition hover:border-[#d6a45b] hover:text-[#d6a45b]"
-                  >
-                    YouTube
-                  </a>
+                  {about.youtube && (
+                    <a
+                      href={about.youtube}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-white/20 px-4 py-2 text-sm transition hover:border-[#d6a45b] hover:text-[#d6a45b]"
+                    >
+                      YouTube
+                    </a>
+                  )}
                 </div>
                 <p className="mt-4 text-sm text-neutral-400">
                   Email:{" "}
