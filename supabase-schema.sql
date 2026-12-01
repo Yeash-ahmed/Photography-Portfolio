@@ -43,6 +43,10 @@ alter table public.photos enable row level security;
 alter table public.about enable row level security;
 
 -- Public read for everyone; writes only for logged-in (admin) users.
+-- NOTE: RLS policies alone are not enough — the anon/authenticated roles
+-- also need table-level privileges, otherwise reads fail with 42501.
+GRANT SELECT ON public.districts, public.photos, public.about TO anon, authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.districts, public.photos, public.about TO authenticated;
 create policy "public read" on public.districts for select using (true);
 create policy "admin write" on public.districts for all using (auth.role() = 'authenticated') with check (auth.role() = 'authenticated');
 create policy "public read" on public.photos for select using (true);
@@ -108,9 +112,9 @@ insert into public.photos (id, title, district, location, tag, date, src, featur
 insert into public.photos (id, title, district, location, tag, date, src, featured, cover, sort) values ('drive-18GBadOP', 'Running Across the Green Field', 'barguna', 'Barguna', 'People', '2026-09-05', 'https://drive.google.com/thumbnail?id=18GBadOPB5bdQ4kRfLQHhYKtw9XgMGwnM&sz=w1600', false, false, 55);
 insert into public.photos (id, title, district, location, tag, date, src, featured, cover, sort) values ('drive-1yAKIlB8', 'A Swing Under the Big Tree', 'barguna', 'Barguna', 'Landscape', '2026-09-05', 'https://drive.google.com/thumbnail?id=1yAKIlB8MR81CUWkrSqVz3KwcN3MIAW9U&sz=w1600', false, false, 44);
 
-insert into public.about (id, name, title, bio, portrait, email, instagram, facebook, youtube) values (1, 'Yeash Ahmed', 'Photographer & Visual Storyteller', 'Hi, I''m Yeash Ahmed — a photographer travelling across Bangladesh, capturing hills, lakes and everyday moments. From the foggy tea hills of Sylhet to the calm waters of Rangamati and the green shores of Barguna, I photograph the places I visit and the people I meet along the way.
+insert into public.about (id, name, title, bio, portrait, email, instagram, facebook, youtube) values (1, 'Yeash Ahmed', 'Photographer & Visual Storyteller', 'Hi, I''m Yeash Ahmed — a photographer who loves capturing everyday moments through my lens. From quiet street corners to the open landscapes of nature, taking pictures is how I see the world and how I remember it.
 
-This portfolio is my travel diary in pictures: every district is a chapter, every photo is a moment I didn''t want to forget.', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80&auto=format&fit=crop', 'yeashahmed23@gmail.com', 'https://www.instagram.com/_your_yeash_/', 'https://www.facebook.com/yeash.ahmed.75436', '');
+I''m currently a student, and whenever I get time, I go out with my camera — chasing light, stories and small details most people walk past. This portfolio is a collection of those moments: street scenes, nature, and everything in between.', 'https://gfclqfjobqpznwxjbiwy.supabase.co/storage/v1/object/public/photos/about-yeash.jpg', 'yeashahmed23@gmail.com', 'https://www.instagram.com/_your_yeash_/', 'https://www.facebook.com/yeash.ahmed.75436', '');
 
 -- Storage bucket for new admin uploads (existing photos stay on Drive URLs).
 insert into storage.buckets (id, name, public) values ('photos', 'photos', true)

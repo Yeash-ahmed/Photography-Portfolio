@@ -61,8 +61,8 @@ export const SEED_DISTRICTS: District[] = [
 export const SEED_ABOUT: AboutInfo = {
   name: "Yeash Ahmed",
   title: "Photographer & Visual Storyteller",
-  bio: "Hi, I'm Yeash Ahmed — a photographer travelling across Bangladesh, capturing hills, lakes and everyday moments. From the foggy tea hills of Sylhet to the calm waters of Rangamati and the green shores of Barguna, I photograph the places I visit and the people I meet along the way.\n\nThis portfolio is my travel diary in pictures: every district is a chapter, every photo is a moment I didn't want to forget.",
-  portrait: u("photo-1507003211169-0a1dd7228f2d"),
+  bio: "Hi, I'm Yeash Ahmed — a photographer who loves capturing everyday moments through my lens. From quiet street corners to the open landscapes of nature, taking pictures is how I see the world and how I remember it.\n\nI'm currently a student, and whenever I get time, I go out with my camera — chasing light, stories and small details most people walk past. This portfolio is a collection of those moments: street scenes, nature, and everything in between.",
+  portrait: "https://gfclqfjobqpznwxjbiwy.supabase.co/storage/v1/object/public/photos/about-yeash.jpg",
   email: "yeashahmed23@gmail.com",
   instagram: "https://www.instagram.com/_your_yeash_/",
   facebook: "https://www.facebook.com/yeash.ahmed.75436",
