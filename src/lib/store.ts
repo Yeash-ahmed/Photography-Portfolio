@@ -1,8 +1,9 @@
 // Yeash Ahmed — Photography Portfolio
-// Data model + seed data + localStorage store.
-// No external DB: the admin edits are saved to localStorage in the visitor's
-// browser and show up immediately on the public side. A real backend
-// (Supabase) can replace this store later — see README.md.
+// Data model + fallback seed data.
+// The live data lives in Supabase (tables: districts, photos, about;
+// Storage bucket "photos" for new uploads). The seed below is only a
+// fallback so the site still shows photos if Supabase is unreachable.
+// Admin edits go to Supabase — see src/components/usePortfolio.ts.
 //
 // Photos are the photographer's own work, hosted on Google Drive (public
 // "Anyone with the link can view") and served via Drive thumbnail URLs.
@@ -24,6 +25,7 @@ export interface Photo {
   src: string;
   featured: boolean; // show in the hero slideshow
   cover: boolean; // cover photo of its district card
+  sort?: number; // order inside the district (lowest first)
 }
 
 export interface AboutInfo {
@@ -42,9 +44,6 @@ export interface StoreData {
   districts: District[];
   about: AboutInfo;
 }
-
-export const STORAGE_KEY = "yeash-portfolio-v2";
-export const ADMIN_SESSION_KEY = "yeash-portfolio-admin";
 
 const u = (id: string) =>
   `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=crop`;
@@ -84,15 +83,12 @@ const p = (
 ): Photo => ({ id: id ?? `seed-${++n}`, title, district, location, tag, date, src, featured, cover });
 
 export const SEED_PHOTOS: Photo[] = [
-  // ---- Sylhet (29) ----
-  p("Walking the Green Railway", "sylhet", "Sylhet", "People", "2026-06-19", d("1P64t_pL_1S-XRyNLmPJJJwexNZLrvb2M"), false, false, "drive-1P64t_pL"),
-  p("Boat on the River, Green Hills Behind", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1Ews-D3wGvnCbIWnW_iSE6vN56i2HQCEh"), false, true, "drive-1Ews-D3w"),
+  // ---- Sylhet (26) ----
+  p("Walking the Green Railway", "sylhet", "Sylhet", "People", "2026-06-19", d("1P64t_pL_1S-XRyNLmPJJJwexNZLrvb2M"), false, true, "drive-1P64t_pL"),
   p("Tea Picker Under a Big Sky", "sylhet", "Sylhet", "People", "2026-06-19", d("1CkZHKIBV0mCrEM8zKQfDSddQ3_s7utgg"), false, false, "drive-1CkZHKIB"),
-  p("Moored Boats Under a Storm Sky", "sylhet", "Sylhet", "Landscape", "2026-06-21", d("1kMic56GlwCtWdQ4a5ND_gN9qEOBXeLrX"), false, false, "drive-1kMic56G"),
   p("Into the Flooded Forest", "sylhet", "Sylhet", "Landscape", "2026-06-17", d("135tkTKmBNr8VO8ic6buCntILIX-LmpzY"), false, false, "drive-135tkTKm"),
   p("Buffalo on the Riverbank", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1XxenXB-fl2bPl5k5OrmUfAi5slgNHxd4"), true, false, "drive-1XxenXB-"),
   p("Stones Balanced on the River", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1bIYnDCXq9v6x9IojkgELqZ_YMRGen_uh"), false, false, "drive-1bIYnDCX"),
-  p("Tea Garden in the Morning", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1UdbCjpco2SBulTg8qTsoOfSpUWuUC-il"), false, false, "drive-1UdbCjpc"),
   p("Hillside Town in Green", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1AmCnekXmnYaGE2epqM70mq0WRrFCfX9l"), false, false, "drive-1AmCnekX"),
   p("Evening Boat on the River", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("16Jwu82B8cl3_vKrbz1_ehpXx00KX-NMr"), false, false, "drive-16Jwu82B"),
   p("Evening Sky Over the River", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1b1Iyr61AXMLds63jwo_IcsyowzJZfzPR"), false, false, "drive-1b1Iyr61"),
@@ -115,10 +111,10 @@ export const SEED_PHOTOS: Photo[] = [
   p("Football on the Green Hill", "sylhet", "Sylhet", "People", "2026-06-19", d("1PTuDWRyzmuAt2HcAvVS4C61nd-p7nQbe"), false, false, "drive-1PTuDWRy"),
   p("The Decorated Horse", "sylhet", "Sylhet", "Landscape", "2026-06-19", d("1-I_tLtvXB47cvkezWzbY2ed_y3ltVr19"), false, false, "drive-1-I_tLtv"),
   // ---- Rangamati (15) ----
+  p("The Big Boat on the Lake", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1nCaSgd32z9mvUgijYO-4fYpYSBojci4w"), true, false, "drive-1nCaSgd3"),
   p("Sunset Over the Lake", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1DwylVIJlGpQQvgazdgSETVxiSVpGM8n6"), false, false, "drive-1DwylVIJ"),
   p("Passengers on the Lake Boat", "rangamati", "Rangamati", "People", "2025-08-09", d("12WtVt4xtx02N86p7aoHDQDUvnoznMbXK"), false, false, "drive-12WtVt4x"),
   p("The Golden Buddha on the Hill", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1gCm2RGVTK9X6OFPzNRvZX-Gfk1A7fj8l"), false, false, "drive-1gCm2RGV"),
-  p("The Big Boat on the Lake", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1nCaSgd32z9mvUgijYO-4fYpYSBojci4w"), true, false, "drive-1nCaSgd3"),
   p("A Small Boat in a Wide Lake", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1b24b7iNLEL-y3bkDMh5ObS-KkCgLZSJ8"), false, false, "drive-1b24b7iN"),
   p("Three Boats on the Lake", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1h1XXvlGKW1MfMbDEI1EARQFOQUy9kFVQ"), false, false, "drive-1h1XXvlG"),
   p("Boat Loaded with Bananas", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1OyLHBKbw7RrZYPgSG-EpLNo-bwM8jo5C"), false, false, "drive-1OyLHBKb"),
@@ -131,6 +127,7 @@ export const SEED_PHOTOS: Photo[] = [
   p("Kingfisher Over the River", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1BTMc6sQQUYDAox80MbQU9ugR_4pt7pi7"), false, false, "drive-1BTMc6sQ"),
   p("The Wide River Between Hills", "rangamati", "Rangamati", "Landscape", "2025-08-08", d("1Su0ivGcZFnSkrJ7o9FKv-JIV1_RDWr4c"), false, false, "drive-1Su0ivGc"),
   // ---- Barguna (12) ----
+  p("A Swing Under the Big Tree", "barguna", "Barguna", "Landscape", "2026-09-05", d("1yAKIlB8MR81CUWkrSqVz3KwcN3MIAW9U"), false, false, "drive-1yAKIlB8"),
   p("Bird on a Bare Branch at Dusk", "barguna", "Barguna", "Landscape", "2026-09-05", d("1CUTpNhqLH7tLxSBbAoUXW1Zj28RW5E2D"), false, false, "drive-1CUTpNhq"),
   p("Sunset Through the Branches", "barguna", "Barguna", "Landscape", "2026-09-05", d("15p1APBBO3PwGOZ_FobvfVI8qsdbNcAvS"), false, false, "drive-15p1APBB"),
   p("The Leaning Tree in the Water", "barguna", "Barguna", "Landscape", "2026-09-05", d("1HG30Uvy1mpl3J4OBILq84_KbHTRID6tY"), false, false, "drive-1HG30Uvy"),
@@ -142,7 +139,6 @@ export const SEED_PHOTOS: Photo[] = [
   p("Green Mangroves at the Water's Edge", "barguna", "Barguna", "Landscape", "2026-09-05", d("1QsP_td4XGU_vrhu0rvRPEoMnQE_T021Y"), false, false, "drive-1QsP_td4"),
   p("Two Geese Grazing by the Water", "barguna", "Barguna", "Landscape", "2026-09-05", d("13uvQ6cEYq-4LgrNbnH20IxcBekpn5QNX"), false, false, "drive-13uvQ6cE"),
   p("Running Across the Green Field", "barguna", "Barguna", "People", "2026-09-05", d("18GBadOPB5bdQ4kRfLQHhYKtw9XgMGwnM"), false, false, "drive-18GBadOP"),
-  p("A Swing Under the Big Tree", "barguna", "Barguna", "Landscape", "2026-09-05", d("1yAKIlB8MR81CUWkrSqVz3KwcN3MIAW9U"), false, false, "drive-1yAKIlB8"),
 ];
 
 export const SEED_STORE: StoreData = {
@@ -150,27 +146,6 @@ export const SEED_STORE: StoreData = {
   districts: SEED_DISTRICTS,
   about: SEED_ABOUT,
 };
-
-export function loadStore(): StoreData {
-  if (typeof window === "undefined") return SEED_STORE;
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return SEED_STORE;
-    const parsed = JSON.parse(raw) as StoreData;
-    if (!parsed.photos || !parsed.districts || !parsed.about) return SEED_STORE;
-    return parsed;
-  } catch {
-    return SEED_STORE;
-  }
-}
-
-export function saveStore(data: StoreData) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch {
-    // localStorage full (e.g. large uploaded photos) — ignore silently
-  }
-}
 
 export function districtLabel(districts: District[], slug: string): string {
   return districts.find((d) => d.slug === slug)?.label ?? slug;

@@ -5,19 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { usePortfolio } from "@/components/usePortfolio";
+import { publicPhotoUrl, supabase } from "@/lib/supabase";
 import {
-  ADMIN_SESSION_KEY,
   TAGS,
   districtLabel,
   slugify,
   type Photo,
   type Tag,
 } from "@/lib/store";
-
-// Demo gate only — NOT production auth. See README.md.
-// Demo login: username `admin`, password `yeash2026`
-const DEMO_USER = "admin";
-const DEMO_PASS = "yeash2026";
 
 const inputCls =
   "w-full rounded-lg border border-white/15 bg-[#0d0e11] px-3 py-2 text-sm text-white placeholder:text-neutral-500 focus:border-[#d6a45b] focus:outline-none";
@@ -28,13 +23,14 @@ const btnGhost =
   "rounded-full border border-white/20 px-4 py-1.5 text-xs transition hover:border-[#d6a45b] hover:text-[#d6a45b]";
 
 export default function AdminPage() {
-  const { data, loaded, addPhoto, deletePhoto, updatePhoto, updateAbout, resetAll, update } =
+  const { data, loaded, error, addDistrict, addPhoto, deletePhoto, updatePhoto, movePhoto, updateAbout, resetAll } =
     usePortfolio();
   const [loggedIn, setLoggedIn] = useState(false);
-  const [user, setUser] = useState("");
+  const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [loginError, setLoginError] = useState("");
   const [notice, setNotice] = useState("");
+  const [saving, setSaving] = useState(false);
 
   // Add-photo form
   const [title, setTitle] = useState("");
@@ -44,6 +40,7 @@ export default function AdminPage() {
   const [tag, setTag] = useState<Tag>("Landscape");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [src, setSrc] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [featured, setFeatured] = useState(false);
   const [cover, setCover] = useState(false);
 
@@ -51,9 +48,13 @@ export default function AdminPage() {
   const [aboutDraft, setAboutDraft] = useState(data.about);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setLoggedIn(window.localStorage.getItem(ADMIN_SESSION_KEY) === "1");
-    }
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setLoggedIn(!!session);
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      setLoggedIn(!!session);
+    });
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -65,49 +66,65 @@ export default function AdminPage() {
     setTimeout(() => setNotice(""), 4000);
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (user.trim() === DEMO_USER && pass === DEMO_PASS) {
-      window.localStorage.setItem(ADMIN_SESSION_KEY, "1");
-      setLoggedIn(true);
-      setLoginError("");
+    setLoginError("");
+    const { error: err } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password: pass,
+    });
+    if (err) {
+      setLoginError(err.message);
     } else {
-      setLoginError("Wrong username or password.");
+      setLoggedIn(true);
     }
   };
 
-  const handleLogout = () => {
-    window.localStorage.removeItem(ADMIN_SESSION_KEY);
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
     setLoggedIn(false);
   };
 
-  const handleFile = (file: File | undefined) => {
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setSrc(reader.result);
-        flash("Photo loaded from your device. Note: very large files can fill up localStorage.");
-      }
-    };
-    reader.readAsDataURL(file);
+  const handleFile = (f: File | undefined) => {
+    if (!f) return;
+    setFile(f);
+    setSrc(URL.createObjectURL(f));
   };
 
-  const handleAddPhoto = (e: React.FormEvent) => {
+  const handleAddPhoto = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!src.trim()) {
+    if (!file && !src.trim()) {
       flash("Add a photo first — upload a file or paste an image URL.");
       return;
+    }
+    setSaving(true);
+    let photoSrc = src.trim();
+    if (file) {
+      const path = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error: uploadErr } = await supabase.storage.from("photos").upload(path, file);
+      if (uploadErr) {
+        flash(`Upload failed: ${uploadErr.message}`);
+        setSaving(false);
+        return;
+      }
+      photoSrc = publicPhotoUrl(path);
     }
     let districtSlug = district;
     let districts = data.districts;
     if (district === "__new__") {
       if (!newDistrict.trim()) {
         flash("Type the new district name first.");
+        setSaving(false);
         return;
       }
       districtSlug = slugify(newDistrict.trim());
       if (!districts.some((d) => d.slug === districtSlug)) {
+        const ok = await addDistrict({ slug: districtSlug, label: newDistrict.trim() });
+        if (!ok) {
+          flash("Could not add the district — try again.");
+          setSaving(false);
+          return;
+        }
         districts = [...districts, { slug: districtSlug, label: newDistrict.trim() }];
       }
     }
@@ -118,36 +135,33 @@ export default function AdminPage() {
       location: location.trim() || districtLabel(districts, districtSlug),
       tag,
       date,
-      src: src.trim(),
+      src: photoSrc,
       featured,
       cover,
     };
-    // If this is the new cover, unset cover on other photos in the district.
-    let photos = data.photos;
-    if (cover) {
-      photos = photos.map((p) =>
-        p.district === districtSlug ? { ...p, cover: false } : p,
-      );
+    const ok = await addPhoto(photo);
+    if (!ok) {
+      flash("Could not add the photo — try again.");
+      setSaving(false);
+      return;
     }
-    update({ ...data, districts, photos: [photo, ...photos] });
+    // If this is the new cover, unset cover on other photos in the district.
+    if (cover) {
+      await updatePhoto(photo.id, { cover: true });
+    }
     setTitle("");
     setNewDistrict("");
     setLocation("");
     setSrc("");
+    setFile(null);
     setFeatured(false);
     setCover(false);
+    setSaving(false);
     flash(`Added “${photo.title}” to ${districtLabel(districts, districtSlug)}.`);
   };
 
-  const setAsCover = (photo: Photo) => {
-    update({
-      ...data,
-      photos: data.photos.map((p) =>
-        p.district === photo.district
-          ? { ...p, cover: p.id === photo.id }
-          : p,
-      ),
-    });
+  const setAsCover = async (photo: Photo) => {
+    await updatePhoto(photo.id, { cover: true });
     flash(`“${photo.title}” is now the cover of ${districtLabel(data.districts, photo.district)}.`);
   };
 
@@ -172,19 +186,20 @@ export default function AdminPage() {
             Admin Login
           </h1>
           <p className="mt-2 text-sm text-neutral-400">
-            Only Yeash can manage the portfolio. This is a demo login gate —
-            see the README before going live with real photos.
+            Only Yeash can manage the portfolio. Sign in with your Supabase
+            account email and password.
           </p>
           <form onSubmit={handleLogin} className="mt-8 space-y-4">
             <div>
-              <label className={labelCls} htmlFor="admin-user">
-                USERNAME
+              <label className={labelCls} htmlFor="admin-email">
+                EMAIL
               </label>
               <input
-                id="admin-user"
+                id="admin-email"
+                type="email"
                 className={inputCls}
-                value={user}
-                onChange={(e) => setUser(e.target.value)}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 autoComplete="username"
               />
             </div>
@@ -206,10 +221,6 @@ export default function AdminPage() {
               Log in
             </button>
           </form>
-          <p className="mt-6 rounded-lg border border-[#d6a45b]/40 bg-[#d6a45b]/10 p-3 text-xs leading-relaxed text-neutral-300">
-            Demo credentials — username: <b>admin</b> · password:{" "}
-            <b>yeash2026</b>
-          </p>
           <Link href="/" className="mt-4 inline-block text-sm text-[#d6a45b] underline-offset-4 hover:underline">
             ← Back to the portfolio
           </Link>
@@ -248,6 +259,11 @@ export default function AdminPage() {
         {notice && (
           <p className="mt-6 rounded-lg border border-[#d6a45b]/40 bg-[#d6a45b]/10 px-4 py-3 text-sm text-neutral-200">
             {notice}
+          </p>
+        )}
+        {error && (
+          <p className="mt-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+            {error}
           </p>
         )}
 
@@ -384,8 +400,8 @@ export default function AdminPage() {
               </div>
             )}
             <div className="sm:col-span-2">
-              <button type="submit" className={btnGold}>
-                Add photo
+              <button type="submit" className={btnGold} disabled={saving}>
+                {saving ? "Adding…" : "Add photo"}
               </button>
             </div>
           </form>
@@ -394,6 +410,10 @@ export default function AdminPage() {
         {/* All photos */}
         <div className="mt-8 rounded-2xl border border-white/10 bg-[#141519] p-5 sm:p-6">
           <h2 className="text-xl font-semibold text-white">All photos</h2>
+          <p className="mt-1 text-sm text-neutral-400">
+            ↑ ↓ moves a photo one step in its district grid, Top moves it to
+            the start. The order updates live for all visitors.
+          </p>
           <div className="mt-5 space-y-3">
             {data.photos.map((photo) => (
               <div
@@ -423,6 +443,30 @@ export default function AdminPage() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => movePhoto(photo.id, "up")}
+                    className={btnGhost}
+                    aria-label={`Move ${photo.title} up`}
+                    title="Move up in its district"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    onClick={() => movePhoto(photo.id, "down")}
+                    className={btnGhost}
+                    aria-label={`Move ${photo.title} down`}
+                    title="Move down in its district"
+                  >
+                    ↓
+                  </button>
+                  <button
+                    onClick={() => movePhoto(photo.id, "top")}
+                    className={btnGhost}
+                    aria-label={`Move ${photo.title} to the start`}
+                    title="Move to the start of its district"
+                  >
+                    Top
+                  </button>
                   <select
                     aria-label={`Move ${photo.title} to another district`}
                     className="rounded-full border border-white/20 bg-[#0d0e11] px-3 py-1.5 text-xs text-white"
@@ -447,9 +491,9 @@ export default function AdminPage() {
                     </button>
                   )}
                   <button
-                    onClick={() => {
+                    onClick={async () => {
                       if (window.confirm(`Delete “${photo.title}”?`)) {
-                        deletePhoto(photo.id);
+                        await deletePhoto(photo.id);
                         flash(`Deleted “${photo.title}”.`);
                       }
                     }}
@@ -561,9 +605,13 @@ export default function AdminPage() {
             </div>
             <div className="sm:col-span-2">
               <button
-                onClick={() => {
-                  updateAbout(aboutDraft);
-                  flash("About Me updated — it is live on the home page now.");
+                onClick={async () => {
+                  const ok = await updateAbout(aboutDraft);
+                  flash(
+                    ok
+                      ? "About Me updated — it is live on the home page now."
+                      : "Could not save — try again.",
+                  );
                 }}
                 className={btnGold}
               >
@@ -575,16 +623,16 @@ export default function AdminPage() {
 
         {/* Danger zone */}
         <div className="mt-8 rounded-2xl border border-red-500/30 bg-red-500/5 p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-red-300">Reset demo data</h2>
+          <h2 className="text-lg font-semibold text-red-300">Reset to original data</h2>
           <p className="mt-1 text-sm text-neutral-400">
-            Restores the original 28 demo photos, 5 districts and the default
+            Restores the original 56 photos, 3 districts and the default
             About text. Your admin edits will be lost.
           </p>
           <button
             onClick={() => {
-              if (window.confirm("Reset everything back to the demo data?")) {
+              if (window.confirm("Reset everything back to the original data?")) {
                 resetAll();
-                flash("Demo data restored.");
+                flash("Original data restored.");
               }
             }}
             className="mt-4 rounded-full border border-red-500/50 px-4 py-2 text-sm text-red-400 transition hover:bg-red-500/10"
