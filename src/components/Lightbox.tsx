@@ -78,7 +78,7 @@ export default function Lightbox({
         className="px-4 pb-6 pt-2 text-center text-sm text-neutral-400"
         onClick={(e) => e.stopPropagation()}
       >
-        {photo.location} · {photo.tag} · {photo.date}
+        {photo.location} · {photo.tag}
       </div>
     </div>
   );

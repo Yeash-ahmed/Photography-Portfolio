@@ -85,22 +85,23 @@ export default function PlacePage() {
               <button
                 key={photo.id}
                 onClick={() => setLightboxIndex(i)}
-                className="group relative block h-64 overflow-hidden rounded-xl text-left"
+                className="group block text-left"
               >
-                <Image
-                  src={photo.src}
-                  alt={photo.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <p className="font-semibold text-white">{photo.title}</p>
-                  <p className="text-xs text-neutral-300">
-                    {photo.location} · {photo.tag} · {photo.date}
-                  </p>
-                </div>
+                <span className="relative block h-64 w-full overflow-hidden">
+                  <Image
+                    src={photo.src}
+                    alt={photo.title}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </span>
+                <span className="mt-2 block">
+                  <span className="block font-semibold text-white">{photo.title}</span>
+                  <span className="block text-xs text-neutral-300">
+                    {photo.location} · {photo.tag}
+                  </span>
+                </span>
               </button>
             ))}
           </div>
