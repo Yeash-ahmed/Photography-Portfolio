@@ -56,12 +56,13 @@ const d = (fileId: string) =>
 export const SEED_DISTRICTS: District[] = [
   { slug: "sylhet", label: "Sylhet" },
   { slug: "rangamati", label: "Rangamati" },
+  { slug: "barguna", label: "Barguna" },
 ];
 
 export const SEED_ABOUT: AboutInfo = {
   name: "Yeash Ahmed",
   title: "Photographer & Visual Storyteller",
-  bio: "Hi, I'm Yeash Ahmed — a photographer travelling across Bangladesh, capturing hills, lakes and everyday moments. From the foggy tea hills of Sylhet to the calm waters of Rangamati, I photograph the places I visit and the people I meet along the way.\n\nThis portfolio is my travel diary in pictures: every district is a chapter, every photo is a moment I didn't want to forget.",
+  bio: "Hi, I'm Yeash Ahmed — a photographer travelling across Bangladesh, capturing hills, lakes and everyday moments. From the foggy tea hills of Sylhet to the calm waters of Rangamati and the green shores of Barguna, I photograph the places I visit and the people I meet along the way.\n\nThis portfolio is my travel diary in pictures: every district is a chapter, every photo is a moment I didn't want to forget.",
   portrait: u("photo-1507003211169-0a1dd7228f2d"),
   email: "hello@yeashahmed.com",
   instagram: "https://instagram.com/yeashahmed",
@@ -129,6 +130,19 @@ export const SEED_PHOTOS: Photo[] = [
   p("The Winding Hill Road", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1F1wadU5g0VBWcE6sDurOog8taK_eT-G9"), false, false, "drive-1F1wadU5"),
   p("Kingfisher Over the River", "rangamati", "Rangamati", "Landscape", "2025-08-09", d("1BTMc6sQQUYDAox80MbQU9ugR_4pt7pi7"), false, false, "drive-1BTMc6sQ"),
   p("The Wide River Between Hills", "rangamati", "Rangamati", "Landscape", "2025-08-08", d("1Su0ivGcZFnSkrJ7o9FKv-JIV1_RDWr4c"), false, false, "drive-1Su0ivGc"),
+  // ---- Barguna (12) ----
+  p("Bird on a Bare Branch at Dusk", "barguna", "Barguna", "Landscape", "2026-09-05", d("1CUTpNhqLH7tLxSBbAoUXW1Zj28RW5E2D"), false, false, "drive-1CUTpNhq"),
+  p("Sunset Through the Branches", "barguna", "Barguna", "Landscape", "2026-09-05", d("15p1APBBO3PwGOZ_FobvfVI8qsdbNcAvS"), false, false, "drive-15p1APBB"),
+  p("The Leaning Tree in the Water", "barguna", "Barguna", "Landscape", "2026-09-05", d("1HG30Uvy1mpl3J4OBILq84_KbHTRID6tY"), false, false, "drive-1HG30Uvy"),
+  p("Walking the Shore at Sunset", "barguna", "Barguna", "People", "2026-09-05", d("1LRr947bNcibJiUCFUkm0OySI3FfZl5Xa"), false, false, "drive-1LRr947b"),
+  p("Trees Framing the Evening Boat", "barguna", "Barguna", "Landscape", "2026-09-05", d("1e01bm1t-VYCP4QSa0hz39fVF8MpriWpM"), false, false, "drive-1e01bm1t"),
+  p("A Bird on the Gnarled Branch", "barguna", "Barguna", "Landscape", "2026-09-05", d("1_-PDyyl5M8vAsMzK0TQcsIHJckg1Zuug"), false, false, "drive-1_-PDyyl"),
+  p("Mangroves Under a Fiery Sky", "barguna", "Barguna", "Landscape", "2026-09-05", d("1pgwumjUy3w24kFgyt74A-x_FTvaIGU1L"), false, true, "drive-1pgwumjU"),
+  p("Evening on the Shore", "barguna", "Barguna", "People", "2026-09-05", d("1ZQDoHRLz5RKqFPLGKqbEzCFhtjpSymt4"), false, false, "drive-1ZQDoHRL"),
+  p("Green Mangroves at the Water's Edge", "barguna", "Barguna", "Landscape", "2026-09-05", d("1QsP_td4XGU_vrhu0rvRPEoMnQE_T021Y"), false, false, "drive-1QsP_td4"),
+  p("Two Geese Grazing by the Water", "barguna", "Barguna", "Landscape", "2026-09-05", d("13uvQ6cEYq-4LgrNbnH20IxcBekpn5QNX"), false, false, "drive-13uvQ6cE"),
+  p("Running Across the Green Field", "barguna", "Barguna", "People", "2026-09-05", d("18GBadOPB5bdQ4kRfLQHhYKtw9XgMGwnM"), false, false, "drive-18GBadOP"),
+  p("A Swing Under the Big Tree", "barguna", "Barguna", "Landscape", "2026-09-05", d("1yAKIlB8MR81CUWkrSqVz3KwcN3MIAW9U"), false, false, "drive-1yAKIlB8"),
 ];
 
 export const SEED_STORE: StoreData = {
